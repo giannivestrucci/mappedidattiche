@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MappeDidattiche</title>
+    <!-- KaTeX per formule matematiche -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root[data-theme="dark"] {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #141b3d;
+            --bg-tertiary: #1e2749;
+            --bg-hover: #2a3558;
+            --text-primary: #e4e7f5;
+            --text-secondary: #9ca3c4;
+            --text-tertiary: #6b7199;
+            --border: #2a3558;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --accent-light: rgba(99, 102, 241, 0.1);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        :root[data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fb;
+            --bg-tertiary: #e9ecef;
+            --bg-hover: #dee2e6;
+            --text-primary: #1a1d2e;
+            --text-secondary: #4a5468;
+            --text-tertiary: #6c757d;
+            --border: #dee2e6;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --accent-light: rgba(99, 102, 241, 0.08);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            width: 48px;
+            height: 26px;
+            background: var(--bg-tertiary);
+            border-radius: 13px;
+            position: relative;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle::before {
+            content: '🌙';
+            position: absolute;
+            left: 3px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.75rem;
+        }
+
+        .theme-toggle::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--accent);
+            border-radius: 50%;
+            left: 2px;
+            top: 2px;
+            transition: all 0.3s ease;
+        }
+
+        :root[data-theme="light"] .theme-toggle::before {
+            content: '☀️';
+            left: auto;
+            right: 3px;
+        }
+
+        :root[data-theme="light"] .theme-toggle::after {
+            left: 24px;
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+
+        .user-role {
+            padding: 0.25rem 0.5rem;
+            background: var(--accent-light);
+            color: var(--accent);
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .toolbar-divider {
+            width: 1px;
+            height: 24px;
+            background: var(--border);
+        }
+
+        /* Sidebar */
+        .container {
+            display: flex;
+            height: calc(100vh - 118px);
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .sidebar h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-tertiary);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .maps-list {
+            list-style: none;
+        }
+
+        .map-item {
+            padding: 0.875rem;
+            margin-bottom: 0.5rem;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .map-item:hover {
+            background: var(--bg-hover);
+            border-color: var(--border);
+        }
+
+        .map-item.active {
+            background: var(--accent-light);
+            border-color: var(--accent);
+        }
+
+        .map-item-title {
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .map-item-meta {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        /* Canvas */
+        .canvas-area {
+            flex: 1;
+            position: relative;
+            background: var(--bg-primary);
+            overflow: hidden;
+        }
+
+        #canvas {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: auto;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 19px, var(--border) 19px, var(--border) 20px),
+                repeating-linear-gradient(90deg, transparent, transparent 19px, var(--border) 19px, var(--border) 20px);
+        }
+
+        /* Nodes */
+        .node {
+            position: absolute;
+            background: var(--bg-secondary);
+            border: 2px solid var(--accent);
+            border-radius: 12px;
+            padding: 1rem;
+            min-width: 160px;
+            max-width: 320px;
+            cursor: move;
+            box-shadow: 0 2px 8px var(--shadow);
+            transition: all 0.2s;
+            z-index: 10;
+        }
+
+        .node:hover {
+            box-shadow: 0 4px 12px var(--shadow);
+            transform: translateY(-2px);
+        }
+
+        .node.selected {
+            border-color: var(--success);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+
+        .node-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .node-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            flex: 1;
+            word-wrap: break-word;
+        }
+
+        .node-actions {
+            display: flex;
+            gap: 0.25rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .node:hover .node-actions {
+            opacity: 1;
+        }
+
+        .node-btn {
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .node-btn:hover {
+            background: var(--bg-hover);
+        }
+
+        .node-content {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin-top: 0.5rem;
+        }
+
+        .node-media {
+            margin-top: 0.75rem;
+        }
+
+        .node-media img {
+            max-width: 100%;
+            border-radius: 8px;
+            display: block;
+        }
+
+        .node-media-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: var(--accent-light);
+            color: var(--accent);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Connections */
+        svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .connection-line {
+            stroke: var(--accent);
+            stroke-width: 2;
+            fill: none;
+            opacity: 0.5;
+        }
+
+        .connection-arrow {
+            fill: var(--accent);
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px var(--shadow);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: var(--bg-hover);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: var(--bg-primary);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .color-option {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.selected {
+            border-color: var(--text-primary);
+            box-shadow: 0 0 0 2px var(--bg-secondary);
+        }
+
+        /* Login Screen */
+        .login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .login-card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 2.5rem;
+            width: 90%;
+            max-width: 420px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .login-logo {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 2rem;
+        }
+
+        .login-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .login-tab {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .login-tab.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            padding: 0.5rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-tertiary);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+
+        .status-dot.disconnected {
+            background: var(--danger);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 8px 16px var(--shadow);
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.success {
+            border-color: var(--success);
+        }
+
+        .toast.warning {
+            border-color: var(--warning);
+        }
+
+        .toast.danger {
+            border-color: var(--danger);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Collaborators */
+        .collaborators-panel {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            min-width: 200px;
+            z-index: 100;
+        }
+
+        .collaborator-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .collaborator-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--bg-hover);
+        }
+
+        /* Image upload preview */
+        .image-preview {
+            margin-top: 0.75rem;
+            max-width: 100%;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            border-radius: 8px;
+            display: block;
+        }
+
+        .upload-area {
+            margin-top: 0.75rem;
+            padding: 2rem;
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <div class="login-logo">🎓 MappeDidattiche</div>
+            
+            <div class="login-tabs">
+                <button class="login-tab active" data-tab="login">Accedi</button>
+                <button class="login-tab" data-tab="register">Registrati</button>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-input" id="loginUsername" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Accedi</button>
+            </form>
+
+            <form id="registerForm" class="hidden">
+                <div class="form-group">
+                    <label class="form-label">Nome Completo</label>
+                    <input type="text" class="form-input" id="registerFullName" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-input" id="registerUsername" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="registerEmail" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="registerPassword" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ruolo</label>
+                    <select class="form-select" id="registerRole" required>
+                        <option value="student">👨‍🎓 Studente</option>
+                        <option value="teacher">👨‍🏫 Docente</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Registrati</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="hidden">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">🎓 MappeDidattiche</div>
+            <div class="header-actions">
+                <div class="theme-toggle" id="themeToggle"></div>
+                <div class="user-badge">
+                    <span id="userFullName"></span>
+                    <span class="user-role" id="userRole"></span>
+                </div>
+                <button class="btn btn-danger" id="logoutBtn">Esci</button>
+            </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <button class="btn btn-primary" id="newMapBtn">📝 Nuova Mappa</button>
+            <button class="btn btn-secondary" id="templatesBtn">📋 Template</button>
+            
+            <div class="toolbar-divider"></div>
+            
+            <div id="editTools" style="display: none; display: flex; gap: 0.75rem;">
+                <button class="btn btn-secondary" id="addNodeBtn">➕ Nodo</button>
+                <button class="btn btn-secondary" id="connectBtn">🔗 Collega</button>
+                <button class="btn btn-secondary" id="speakBtn">🔊 Leggi</button>
+            </div>
+            
+            <div class="toolbar-divider" id="editDivider" style="display: none;"></div>
+            
+            <div id="mapActions" style="display: none; display: flex; gap: 0.75rem;">
+                <button class="btn btn-success" id="saveBtn">💾 Salva</button>
+                <button class="btn btn-secondary" id="shareBtn">📤 Condividi</button>
+                <button class="btn btn-secondary" id="exportBtn">📷 Esporta</button>
+            </div>
+        </div>
+
+        <!-- Container -->
+        <div class="container">
+            <div class="sidebar">
+                <h3>📚 Le Mie Mappe</h3>
+                <ul class="maps-list" id="mapsList">
+                    <li style="text-align: center; padding: 2rem; color: var(--text-tertiary);">
+                        Nessuna mappa
+                    </li>
+                </ul>
+            </div>
+
+            <div class="canvas-area">
+                <div class="collaborators-panel hidden" id="collaboratorsPanel">
+                    <h4 style="font-size: 0.875rem; margin-bottom: 0.5rem;">🤝 Online</h4>
+                    <div id="collaboratorsList"></div>
+                </div>
+                
+                <svg id="svg"></svg>
+                <div id="canvas"></div>
+            </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-indicator">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="statusText">Connesso</span>
+            </div>
+            <span id="nodeCount">Seleziona una mappa</span>
+        </div>
+    </div>
+
+    <!-- Node Modal -->
+    <div class="modal" id="nodeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">✏️ Modifica Nodo</h2>
+                <button class="modal-close" id="closeNodeModal">×</button>
+            </div>
+            <form id="nodeForm">
+                <div class="form-group">
+                    <label class="form-label">Titolo</label>
+                    <input type="text" class="form-input" id="nodeTitle" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Contenuto</label>
+                    <textarea class="form-textarea" id="nodeContent"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Colore</label>
+                    <div class="color-picker">
+                        <div class="color-option selected" data-color="#6366f1" style="background: #6366f1;"></div>
+                        <div class="color-option" data-color="#8b5cf6" style="background: #8b5cf6;"></div>
+                        <div class="color-option" data-color="#10b981" style="background: #10b981;"></div>
+                        <div class="color-option" data-color="#f59e0b" style="background: #f59e0b;"></div>
+                        <div class="color-option" data-color="#ef4444" style="background: #ef4444;"></div>
+                        <div class="color-option" data-color="#06b6d4" style="background: #06b6d4;"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Immagine</label>
+                    <div class="upload-area" id="uploadArea">
+                        <div>📸 Clicca o trascina un'immagine</div>
+                        <div style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.5rem;">Max 5MB</div>
+                    </div>
+                    <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                    <div class="image-preview" id="imagePreview"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Link Video/Audio</label>
+                    <input type="url" class="form-input" id="nodeMedia" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Formula Matematica <span style="font-size: 0.75rem; color: var(--text-tertiary);">(LaTeX)</span></label>
+                    <input type="text" class="form-input" id="nodeFormula" placeholder="es: x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}">
+                    <div style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.5rem;">
+                        Esempi: <code>x^2 + y^2 = r^2</code> | <code>\frac{a}{b}</code> | <code>\sqrt{x}</code>
+                    </div>
+                    <div id="formulaPreview" style="margin-top: 0.75rem; padding: 1rem; background: var(--bg-tertiary); border-radius: 6px; min-height: 50px; display: none;"></div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">💾 Salva</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- New Map Modal -->
+    <div class="modal" id="newMapModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">📝 Nuova Mappa</h2>
+                <button class="modal-close" id="closeNewMapModal">×</button>
+            </div>
+            <form id="newMapForm">
+                <div class="form-group">
+                    <label class="form-label">Titolo</label>
+                    <input type="text" class="form-input" id="newMapTitle" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Descrizione</label>
+                    <textarea class="form-textarea" id="newMapDesc"></textarea>
+                </div>
+                <div class="form-group" id="teacherOptions" style="display: none;">
+                    <label class="form-checkbox">
+                        <input type="checkbox" id="newMapPublic">
+                        <span>Mappa pubblica</span>
+                    </label>
+                    <label class="form-checkbox" style="margin-top: 0.5rem;">
+                        <input type="checkbox" id="newMapTemplate">
+                        <span>Salva come template</span>
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Crea</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Templates Modal -->
+    <div class="modal" id="templatesModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">📋 Template</h2>
+                <button class="modal-close" id="closeTemplatesModal">×</button>
+            </div>
+            <div id="templatesList"></div>
+        </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div class="modal" id="shareModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">📤 Condividi</h2>
+                <button class="modal-close" id="closeShareModal">×</button>
+            </div>
+            <div id="usersList"></div>
+        </div>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
